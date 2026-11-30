@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # renovate: datasource=docker depName=wordpress versioning=docker
-FROM docker.io/library/wordpress:7.1.5-php8.5@sha256:05feeed1131c96103154f7a7a405a983a5b65a197b812f68cade590d3189d1de
+FROM docker.io/library/wordpress:7.1.5-php8.5@sha256:d06359ad3dd77b89e3f49f4ab633222b5367a81d63d4bdf02013b94442147674
 
 # renovate: datasource=github-releases depName=wp-cli/wp-cli
 ENV WORDPRESS_CLI_VERSION=2.12.0
