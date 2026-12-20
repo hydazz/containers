@@ -60,7 +60,7 @@ jobs:
       - name: Setup Mise
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          install_args: --locked go hadolint jactionlint
+          install_args: --locked go hadolint arbitre
 
       - name: Compile tests
         run: go test -vet=off -run='^$' ./...
@@ -74,7 +74,7 @@ jobs:
       - name: Lint workflows
         env:
           GH_TOKEN: ${{ github.token }}
-        run: jactionlint --online --shellcheck= --format github
+        run: arbitre --online --shellcheck= --format github
 
   build:
     if: ${{ needs.prepare.outputs.changed-files != '[]' }}
