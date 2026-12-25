@@ -6,6 +6,9 @@ FROM docker.io/library/wordpress:7.2.0-php8.5@sha256:3c32072a5633d6bb7ecaa3ed81f
 # renovate: datasource=github-releases depName=wp-cli/wp-cli
 ENV WORDPRESS_CLI_VERSION=3.0.1
 
+# renovate: datasource=github-releases depName=phpredis/phpredis
+ARG REDIS_VERSION=6.4.0
+
 # Install PHP extensions
 RUN \
     apt-get update \
@@ -27,7 +30,7 @@ RUN \
         tidy \
         xsl \
     \
-    && pecl install redis \
+    && pecl install "redis-${REDIS_VERSION}" \
     && docker-php-ext-enable redis \
     && rm -r /tmp/pear \
     && \
