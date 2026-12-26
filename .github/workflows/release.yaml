@@ -36,7 +36,7 @@ jobs:
     permissions:
       contents: read
     outputs:
-      changed-files: ${{ steps.changed-files.outputs.all_changed_files }}
+      apps: ${{ steps.apps.outputs.apps }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -55,36 +55,25 @@ jobs:
           json: true
           path: apps
 
-  changed:
-    if: ${{ needs.prepare.outputs.changed-files != '[]' || github.event_name == 'workflow_dispatch' }}
-    name: Get Changed Apps
-    needs:
-      - prepare
-    runs-on: ubuntu-26.04
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    outputs:
-      apps: ${{ steps.apps.outputs.apps }}
-    steps:
       - name: Get Apps
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         id: apps
         env:
-          APPS: ${{ github.event_name == 'workflow_dispatch' && inputs.app || join(fromJSON(needs.prepare.outputs.changed-files), ' ') }}
+          APP: ${{ inputs.app }}
+          CHANGED: ${{ steps.changed-files.outputs.all_changed_files }}
         with:
           script: |
-            const { APPS } = process.env;
-            const appsToBuild = APPS.split(' ').filter(Boolean);
+            const { APP, CHANGED } = process.env;
+            const appsToBuild = APP ? APP.split(' ').filter(Boolean) : JSON.parse(CHANGED);
             core.setOutput('apps', JSON.stringify(appsToBuild));
             console.log('apps:', JSON.stringify(appsToBuild, null, 2));
-            core.summary.addHeading('Apps to build:').addList(appsToBuild).write();
+            await core.summary.addHeading('Apps to build:').addList(appsToBuild).write();
 
   build:
-    if: ${{ needs.changed.outputs.apps != '[]' }}
+    if: ${{ needs.prepare.outputs.apps != '[]' }}
     name: Build ${{ matrix.app }}
     needs:
-      - changed
+      - prepare
     uses: $/.github/workflows/app-builder.yaml
     permissions:
       artifact-metadata: write
@@ -99,7 +88,7 @@ jobs:
       DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
     strategy:
       matrix:
-        app: ${{ fromJSON(needs.changed.outputs.apps) }}
+        app: ${{ fromJSON(needs.prepare.outputs.apps) }}
       fail-fast: false
       max-parallel: 4
     with:
@@ -110,20 +99,17 @@ jobs:
     if: ${{ !cancelled() }}
     name: Build Success
     needs:
+      - prepare
       - build
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     permissions: {}
     steps:
-      # cancelled counts as failed: !cancelled() above still runs this job when
-      # individual needs were cancelled but the run was not, and a required job
-      # that never reached a verdict must not clear the merge gate.
-      - name: Any jobs failed?
-        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+      - name: Check results
+        env:
+          RESULTS: ${{ toJSON(needs) }}
         run: |
-          exit 1
-
-      - name: All jobs passed or skipped?
-        if: ${{ !(contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) }}
-        run: |
-          echo "All jobs passed or skipped" && echo "${{ toJSON(needs.*.result) }}"
+          jq -e '
+            .prepare.result == "success" and
+            .build.result == (if (.prepare.outputs.apps | fromjson | length) == 0 then "skipped" else "success" end)
+          ' <<<"$RESULTS"
