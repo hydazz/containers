@@ -5,18 +5,18 @@ description: Takes an app and returns various fields from its docker-bake.hcl fi
 
 inputs:
   app:
-    description: App Name
+    description: App name
     required: true
 
 outputs:
   platforms:
-    description: Platforms
+    description: Target platforms
     value: ${{ steps.options.outputs.platforms }}
   source:
-    description: Source
+    description: Upstream source
     value: ${{ steps.options.outputs.source }}
   version:
-    description: Version
+    description: Upstream version
     value: ${{ steps.options.outputs.version }}
 
 runs:

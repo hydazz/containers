@@ -18,6 +18,7 @@ yq = "4.55.1"
 usage = '''
 arg "<app>" help="App directory under apps/"
 '''
+shell = "sh -ec"
 run = '''
 metadata=$(mktemp)
 trap 'rm -f "$metadata"' EXIT
@@ -32,10 +33,12 @@ usage = '''
 arg "<app>" help="App directory under apps/"
 flag "--release" help="Publish the image"
 '''
+shell = "sh -ec"
 run = 'gh workflow run release.yaml -f app="$usage_app" -f release="${usage_release:-false}"'
 
 [tasks.generate-label-config]
 hide = true
+shell = "sh -ec"
 run = '''
 config=.github/labeler.yaml
 yq -i 'with_entries(select(.key | test("^app/") | not))' "$config"

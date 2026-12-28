@@ -1,14 +1,14 @@
 ---
 # yaml-language-server: $schema=https://json.schemastore.org/github-action.json
 name: App Tests
-description: Takes an app and image then runs tests
+description: Run the app's tests against a container image
 
 inputs:
   app:
-    description: App Name
+    description: App name
     required: true
   image:
-    description: Image
+    description: Container image to test
     required: true
 
 runs:
@@ -22,7 +22,7 @@ runs:
         experimental: true
         install_args: --locked go
 
-    - name: Run Tests
+    - name: Test
       shell: bash
       env:
         APP: ${{ inputs.app }}

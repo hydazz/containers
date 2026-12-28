@@ -32,7 +32,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Get changed files
+      - name: Get Changed Files
         uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
         id: changed-files
         with:
@@ -44,7 +44,7 @@ jobs:
           path: apps
 
   checks:
-    name: Go and workflow checks
+    name: Go & Workflow Checks
     env:
       MISE_NO_HOOKS: "1"
     runs-on: ubuntu-26.04
@@ -62,7 +62,7 @@ jobs:
         with:
           install_args: --locked go hadolint arbitre
 
-      - name: Compile tests
+      - name: Compile Tests
         run: go test -vet=off -run='^$' ./...
 
       - name: Vet
@@ -71,7 +71,7 @@ jobs:
       - name: Lint Dockerfiles
         run: git ls-files -z '*Dockerfile' | xargs -0 -r hadolint
 
-      - name: Lint workflows
+      - name: Lint Workflows
         env:
           GH_TOKEN: ${{ github.token }}
         run: arbitre --online --shellcheck= --format github
@@ -104,7 +104,7 @@ jobs:
     timeout-minutes: 5
     permissions: {}
     steps:
-      - name: Check results
+      - name: Check Results
         env:
           RESULTS: ${{ toJSON(needs) }}
         run: |

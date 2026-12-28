@@ -54,7 +54,7 @@ jobs:
       # Ensure each app/<name> label exists in the repo. safe-settings owns
       # the static labels via the org admin repo; here we only reconcile the
       # dynamic set derived from the apps/ tree. --force makes it idempotent.
-      - name: Ensure dynamic app/* labels exist
+      - name: Sync App Labels
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

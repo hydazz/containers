@@ -17,7 +17,7 @@ on:
         required: true
       release:
         type: boolean
-        description: Release
+        description: Create Release
         required: false
         default: false
 
@@ -105,7 +105,7 @@ jobs:
     timeout-minutes: 15
     permissions: {}
     steps:
-      - name: Check results
+      - name: Check Results
         env:
           RESULTS: ${{ toJSON(needs) }}
         run: |

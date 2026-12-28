@@ -1,25 +1,25 @@
 ---
 # yaml-language-server: $schema=https://json.schemastore.org/github-action.json
 name: App Versions
-description: Takes an upstream version string and returns various version types
+description: Derive image versions from the upstream release
 
 inputs:
   upstream-version:
-    description: Upstream Version
+    description: Upstream version
     required: true
 
 outputs:
   is-valid-semver:
-    description: If version is valid semantic versioning
+    description: Whether the upstream version starts with a version number
     value: ${{ steps.versions.outputs.is-valid-semver }}
   semantic:
-    description: Semantic Version
+    description: Normalised version or calendar version
     value: ${{ steps.versions.outputs.semantic }}
   raw:
-    description: Raw Version
+    description: Upstream version without the v prefix or prerelease suffix
     value: ${{ steps.versions.outputs.raw }}
   upstream:
-    description: Upstream Version
+    description: Upstream version
     value: ${{ steps.versions.outputs.upstream }}
 
 runs:
@@ -44,7 +44,7 @@ runs:
         experimental: true
         install_args: --locked node
 
-    - name: Setup Node Dependencies
+    - name: Install Node Dependencies
       shell: bash
       run: |
         npm install

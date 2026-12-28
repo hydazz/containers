@@ -1,16 +1,16 @@
 ---
 # yaml-language-server: $schema=https://json.schemastore.org/github-action.json
 name: Release Tag
-description: Return the next release tag based on the current date and the latest release tag
+description: Calculate the next release tag from today's date and the latest tag
 
 inputs:
   token:
-    description: GitHub Token
+    description: GitHub token
     required: true
 
 outputs:
   tag:
-    description: Release Tag
+    description: Next release tag
     value: ${{ steps.release.outputs.tag }}
 
 runs:

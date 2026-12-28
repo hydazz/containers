@@ -1,16 +1,16 @@
 ---
 # yaml-language-server: $schema=https://json.schemastore.org/github-action.json
 name: App Exists
-description: Return true or false if the app exists in the container registry
+description: Check whether the app exists in the registry
 
 inputs:
   app:
-    description: App Name
+    description: App name
     required: true
 
 outputs:
   exists:
-    description: App Exists
+    description: Whether the app exists in the registry
     value: ${{ steps.app.outputs.exists }}
 
 runs:
