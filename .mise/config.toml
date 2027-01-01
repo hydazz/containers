@@ -2,7 +2,7 @@
 experimental = true
 
 [tools]
-arbitre = "v3.2.0"
+arbitre = "v3.3.0"
 gh = "2.108.0"
 go = "1.27.5"
 hadolint = "2.20.0"
